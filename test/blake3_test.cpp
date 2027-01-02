@@ -344,6 +344,9 @@ void testKey()
 
     // The modes and types do not mix.
     static_assert(!std::is_convertible_v<const Key&, Input> && !std::is_constructible_v<Input, const Key&>);
+    const auto copied = Key::fromBytes(kVectorKey)->bytes(); // this key is gone and wiped after the line
+    static_assert(std::is_same_v<decltype(copied), const std::array<std::uint8_t, 32>>); // no view of the dead key
+    assert(std::memcmp(copied.data(), kVectorKey, copied.size()) == 0);
     static_assert(!std::is_constructible_v<Key, const Hash&> && !std::is_constructible_v<Hash, const Key&>);
     static_assert(!std::is_constructible_v<Key, const char (&)[33]> && !std::is_constructible_v<Key, Bytes>);
     static_assert(!std::is_constructible_v<Hasher, const Key&> && !std::is_constructible_v<Hasher, Context>);

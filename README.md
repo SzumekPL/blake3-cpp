@@ -167,7 +167,7 @@ After an error of a file or a stream the `Hasher` is the same as before the call
 
 `Key`, `Hasher` and `KeyDeriver` clear themselves in the destructor, each copy separately. These stay:
 
-- Your own copies: the bytes from which the key was made, and what `finalizeInto` wrote. Use `blake3::wipe`.
+- Your own copies: the bytes from which the key was made, `auto k = key.bytes()`, and what `finalizeInto` wrote. Use `blake3::wipe`.
 - Working copies on the stack and in registers of the C functions: BLAKE3 does not clear them, and the wrapper cannot reach them.
 - 64 KiB of buffer after reading a file or a stream.
 - Memory pages that the system wrote to a swap file or a crash dump.
