@@ -254,9 +254,11 @@ public:
     Key& operator=(const Key&) = default;
     ~Key() { shared::wipe(bytes_.data(), size()); }
 
-    // To save the key, or for the C API. Valid as long as the key, so not for a key without a name.
-    span<const std::uint8_t> bytes() const& noexcept { return bytes_; }
-    span<const std::uint8_t> bytes() const&& = delete;
+    // To save the key, or for the C API. Pass it straight on: `auto` makes a copy, which is yours to wipe(). An array and
+    // not a span, so that `auto k = Key::fromBytes(b)->bytes()` is that copy, and not a view of a key already wiped.
+    // A reference or span made from it is valid only as long as the key. Its == is not in constant time.
+    const std::array<std::uint8_t, BLAKE3_KEY_LEN>& bytes() const& noexcept { return bytes_; }
+    const std::array<std::uint8_t, BLAKE3_KEY_LEN>& bytes() const&& = delete;
 
 private:
     friend class KeyDeriver;
